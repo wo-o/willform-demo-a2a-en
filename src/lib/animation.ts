@@ -16,7 +16,7 @@ export const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 export function waitForEnter(): Promise<void> {
   return new Promise((resolve) => {
     const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-    process.stdout.write(chalk.gray("\n        [Enter] 다음 단계 →  "));
+    process.stdout.write(chalk.gray("\n        [Enter] Next step →  "));
     rl.once("line", () => {
       rl.close();
       resolve();
@@ -42,7 +42,7 @@ export async function askChoice(
   for (const opt of options) {
     console.log(chalk.white(`          ${opt.key}) ${opt.label}`) + chalk.gray(` — ${opt.desc}`));
   }
-  const answer = await askInput("선택:");
+  const answer = await askInput("Select:");
   const match = options.find((o) => o.key === answer.trim());
   return match?.key ?? options[0].key;
 }

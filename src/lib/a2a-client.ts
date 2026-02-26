@@ -80,9 +80,9 @@ export class A2AClient {
   }
 
   extractText(task: A2ATask): string {
-    if (!task.artifacts?.length) return "(응답 없음)";
+    if (!task.artifacts?.length) return "(no response)";
     const textPart = task.artifacts[0].parts.find((p) => p.kind === "text");
-    if (!textPart?.text) return "(응답 없음)";
+    if (!textPart?.text) return "(no response)";
     try {
       const parsed = JSON.parse(textPart.text);
       if (typeof parsed === "string") return parsed;

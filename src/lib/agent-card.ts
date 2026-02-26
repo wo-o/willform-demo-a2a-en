@@ -64,7 +64,7 @@ export async function fetchOperations(
         process.stdout.write(chalk.cyan("  │") + chalk.dim("       " + truncated) + "\n");
       }
       if (reply.split("\n").length > 5) {
-        process.stdout.write(chalk.cyan("  │") + chalk.dim(`       ... (${reply.split("\n").length - 5}줄 더)`) + "\n");
+        process.stdout.write(chalk.cyan("  │") + chalk.dim(`       ... (${reply.split("\n").length - 5} more lines)`) + "\n");
       }
     }
 

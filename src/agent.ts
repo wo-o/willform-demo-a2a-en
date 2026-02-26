@@ -117,7 +117,7 @@ function showUserTurn(text: string) {
 
 // Agent's execution plan (shown before API calls)
 function showPlan(title: string, steps: string[]) {
-  process.stdout.write(`  ${chalk.magenta("◈")} ${chalk.magenta.bold("Test Agent 계획")}  ${chalk.white(title)}\n`);
+  process.stdout.write(`  ${chalk.magenta("◈")} ${chalk.magenta.bold("Test Agent Plan")}  ${chalk.white(title)}\n`);
   for (let i = 0; i < steps.length; i++) {
     process.stdout.write(`    ${chalk.gray(`${i + 1}.`)} ${chalk.white(steps[i])}\n`);
   }
@@ -125,20 +125,20 @@ function showPlan(title: string, steps: string[]) {
 
 // Parse Willy response data into readable lines
 function formatResponse(raw: unknown): string[] {
-  if (raw === null || raw === undefined) return [chalk.gray("(응답 없음)")];
+  if (raw === null || raw === undefined) return [chalk.gray("(no response)")];
   const obj = raw as Record<string, unknown>;
   const lines: string[] = [];
   if (obj.message && typeof obj.message === "string") {
     lines.push(chalk.gray(`"${obj.message}"`));
   }
   const inner = ("data" in obj && obj.data !== undefined) ? obj.data : raw;
-  if (inner === null || inner === undefined) return lines.length ? lines : [chalk.gray("(데이터 없음)")];
+  if (inner === null || inner === undefined) return lines.length ? lines : [chalk.gray("(no data)")];
   if (typeof inner === "string" || typeof inner === "number" || typeof inner === "boolean") {
     lines.push(chalk.white(String(inner)));
     return lines;
   }
   if (Array.isArray(inner)) {
-    if (inner.length === 0) { lines.push(chalk.gray("(빈 목록)")); return lines; }
+    if (inner.length === 0) { lines.push(chalk.gray("(empty list)")); return lines; }
     for (const item of inner.slice(0, 9)) {
       if (typeof item !== "object" || item === null) { lines.push(chalk.white(`  · ${item}`)); continue; }
       const it = item as Record<string, unknown>;
@@ -147,7 +147,7 @@ function formatResponse(raw: unknown): string[] {
       const line = desc ? `  · ${key.padEnd(14)} ${desc}` : `  · ${key}`;
       lines.push(chalk.white(vw(line) > W - 4 ? line.slice(0, W - 5) + "…" : line));
     }
-    if (inner.length > 9) lines.push(chalk.gray(`  · ... 외 ${inner.length - 9}개`));
+    if (inner.length > 9) lines.push(chalk.gray(`  · ... and ${inner.length - 9} more`));
     return lines;
   }
   if (typeof inner === "object") {
@@ -195,7 +195,7 @@ function printCallTop(
     process.stdout.write("\n");
   }
   process.stdout.write(
-    `  ${chalk.cyan("◆")} ${chalk.cyan.bold("Test Agent 실행 결정")}  ${chalk.white(`"${narration}"`)}\n`,
+    `  ${chalk.cyan("◆")} ${chalk.cyan.bold("Test Agent Decision")}  ${chalk.white(`"${narration}"`)}\n`,
   );
   if (reason) {
     for (const line of wrapText(reason, W - 10)) {
@@ -218,7 +218,7 @@ function printCallTop(
   const payloadLines = payloadJson.split("\n");
 
   process.stdout.write("  " + chalk.cyan("│") + "\n");
-  process.stdout.write("  " + chalk.cyan("│") + chalk.bold.yellow("  📤 요청 메시지:") + "\n");
+  process.stdout.write("  " + chalk.cyan("│") + chalk.bold.yellow("  📤 Request Message:") + "\n");
   for (const line of payloadLines) {
     const truncated = line.length > W - 8 ? line.slice(0, W - 9) + "…" : line;
     process.stdout.write("  " + chalk.cyan("│") + "    " + highlightJson(truncated) + "\n");
@@ -242,7 +242,7 @@ function printCallBottom(raw: unknown, ms: number, status: string, willyMsg = ""
   // Show raw response structure with syntax highlighting
   if (fullTask) {
     process.stdout.write("  " + chalk.cyan("│") + "\n");
-    process.stdout.write("  " + chalk.cyan("│") + chalk.bold.green("  📥 응답 메시지:") + "\n");
+    process.stdout.write("  " + chalk.cyan("│") + chalk.bold.green("  📥 Response Message:") + "\n");
 
     // Pretty-print the task object, handling nested escaped JSON
     const formatTask = (obj: unknown, indent = 0): string[] => {
@@ -334,7 +334,7 @@ function printCallBottom(raw: unknown, ms: number, status: string, willyMsg = ""
       }
     }
     if (formattedLines.length > maxLines) {
-      process.stdout.write("  " + chalk.cyan("│") + chalk.dim(`    ... (${formattedLines.length - maxLines}줄 생략)`) + "\n");
+      process.stdout.write("  " + chalk.cyan("│") + chalk.dim(`    ... (${formattedLines.length - maxLines} lines omitted)`) + "\n");
     }
     process.stdout.write("  " + chalk.cyan("│") + "\n");
     process.stdout.write("  " + chalk.cyan("│") + chalk.gray("  " + "╌".repeat(W - 6)) + "\n");
@@ -358,7 +358,7 @@ function printCallBottom(raw: unknown, ms: number, status: string, willyMsg = ""
     ? Object.fromEntries(Object.entries(raw as Record<string, unknown>).filter(([k]) => k !== "message"))
     : raw;
   const dataLines = formatResponse(dataRaw);
-  process.stdout.write("  " + chalk.cyan("│") + chalk.bold.blue("  📊 해석된 데이터:") + "\n");
+  process.stdout.write("  " + chalk.cyan("│") + chalk.bold.blue("  📊 Parsed Data:") + "\n");
   for (const line of dataLines) {
     if (line === "") { process.stdout.write("  " + chalk.cyan("│") + "\n"); continue; }
     process.stdout.write("  " + chalk.cyan("│") + "  " + line + "\n");
@@ -370,7 +370,7 @@ function printCallBottom(raw: unknown, ms: number, status: string, willyMsg = ""
 
 // Test Agent's final summary
 function showAgentReply(text: string) {
-  process.stdout.write(`  ${chalk.blue("◆")} ${chalk.blue.bold("Test Agent")}  ${chalk.blue("최종 응답:")}\n`);
+  process.stdout.write(`  ${chalk.blue("◆")} ${chalk.blue.bold("Test Agent")}  ${chalk.blue("Final Response:")}\n`);
   const maxVW = W - 4;
   for (const raw of text.split("\n")) {
     const trimmed = raw.trim();
@@ -409,7 +409,7 @@ async function fetchAgentCardWithDisplay(baseUrl: string): Promise<AgentCard> {
   const url = `${baseUrl.replace(/\/$/, "")}/.well-known/agent.json`;
   process.stdout.write("  " + chalk.cyan("│") + chalk.gray("  GET /.well-known/agent.json") + "\n");
   process.stdout.write("  " + chalk.cyan("│") + "\n");
-  process.stdout.write("  " + chalk.cyan("│") + chalk.bold.yellow("  📤 요청:") + "\n");
+  process.stdout.write("  " + chalk.cyan("│") + chalk.bold.yellow("  📤 Request:") + "\n");
   process.stdout.write("  " + chalk.cyan("│") + chalk.dim(`    ${baseUrl}`) + "\n");
   process.stdout.write("  " + chalk.cyan("│") + "\n");
 
@@ -441,20 +441,20 @@ async function fetchAgentCardWithDisplay(baseUrl: string): Promise<AgentCard> {
   );
 
   process.stdout.write("  " + chalk.cyan("│") + "\n");
-  process.stdout.write("  " + chalk.cyan("│") + chalk.bold.green("  📥 응답:") + "\n");
+  process.stdout.write("  " + chalk.cyan("│") + chalk.bold.green("  📥 Response:") + "\n");
   const cardJson = JSON.stringify({ name: card.name, skills: `[${card.skills.length} skills]` }, null, 2);
   for (const line of cardJson.split("\n")) {
     process.stdout.write("  " + chalk.cyan("│") + chalk.dim("    " + line) + "\n");
   }
 
   process.stdout.write("  " + chalk.cyan("│") + "\n");
-  process.stdout.write("  " + chalk.cyan("│") + chalk.bold.blue("  📊 발견된 정보:") + "\n");
-  process.stdout.write("  " + chalk.cyan("│") + chalk.dim(`    · Agent명: ${card.name}`) + "\n");
-  process.stdout.write("  " + chalk.cyan("│") + chalk.dim(`    · Skill 수: ${card.skills.length}개`) + "\n");
+  process.stdout.write("  " + chalk.cyan("│") + chalk.bold.blue("  📊 Discovered Info:") + "\n");
+  process.stdout.write("  " + chalk.cyan("│") + chalk.dim(`    · Agent Name: ${card.name}`) + "\n");
+  process.stdout.write("  " + chalk.cyan("│") + chalk.dim(`    · Skills: ${card.skills.length}`) + "\n");
   if (card.skills.length > 0) {
     const examples = card.skills.slice(0, 3).map(s => s.id).join(", ");
-    const more = card.skills.length > 3 ? ` ... 외 ${card.skills.length - 3}개` : "";
-    process.stdout.write("  " + chalk.cyan("│") + chalk.dim(`    · 예: ${examples}${more}`) + "\n");
+    const more = card.skills.length > 3 ? ` ... and ${card.skills.length - 3} more` : "";
+    process.stdout.write("  " + chalk.cyan("│") + chalk.dim(`    · e.g.: ${examples}${more}`) + "\n");
   }
 
   process.stdout.write("  " + chalk.cyan("└" + "─".repeat(lineVW - 1)) + "\n");
@@ -479,7 +479,7 @@ async function fetchOperationsWithDisplay(client: A2AClient): Promise<OperationI
 
   const query = "What operations are available? List all available operations with their names and parameters in table format.";
   process.stdout.write("  " + chalk.cyan("│") + "\n");
-  process.stdout.write("  " + chalk.cyan("│") + chalk.bold.yellow("  📤 질의 메시지:") + "\n");
+  process.stdout.write("  " + chalk.cyan("│") + chalk.bold.yellow("  📤 Query Message:") + "\n");
 
   // Wrap query text to fit within box
   const queryPrefix = "    \"";
@@ -513,7 +513,7 @@ async function fetchOperationsWithDisplay(client: A2AClient): Promise<OperationI
 
   // Show artifacts metadata
   process.stdout.write("  " + chalk.cyan("│") + "\n");
-  process.stdout.write("  " + chalk.cyan("│") + chalk.bold.green("  📥 응답 구조:") + "\n");
+  process.stdout.write("  " + chalk.cyan("│") + chalk.bold.green("  📥 Response Structure:") + "\n");
   if (task.artifacts && task.artifacts.length > 0) {
     for (const art of task.artifacts) {
       process.stdout.write("  " + chalk.cyan("│") + chalk.dim(`    · Artifact: ${art.name}`) + "\n");
@@ -570,8 +570,8 @@ async function fetchOperationsWithDisplay(client: A2AClient): Promise<OperationI
   }
 
   process.stdout.write("  " + chalk.cyan("│") + "\n");
-  process.stdout.write("  " + chalk.cyan("│") + chalk.bold.blue("  📊 파싱 결과:") + "\n");
-  process.stdout.write("  " + chalk.cyan("│") + chalk.white(`    ${operations.length}개 operation 발견 및 tool description 생성`) + "\n");
+  process.stdout.write("  " + chalk.cyan("│") + chalk.bold.blue("  📊 Parse Results:") + "\n");
+  process.stdout.write("  " + chalk.cyan("│") + chalk.white(`    ${operations.length} operations discovered, tool descriptions generated`) + "\n");
   process.stdout.write("  " + chalk.cyan("│") + "\n");
   for (const op of operations.slice(0, 8)) {
     const params = op.params && op.params !== "-" ? ` [${op.params}]` : "";
@@ -587,7 +587,7 @@ async function fetchOperationsWithDisplay(client: A2AClient): Promise<OperationI
     }
   }
   if (operations.length > 8) {
-    process.stdout.write("  " + chalk.cyan("│") + chalk.dim(`    · ... 외 ${operations.length - 8}개`) + "\n");
+    process.stdout.write("  " + chalk.cyan("│") + chalk.dim(`    · ... and ${operations.length - 8} more`) + "\n");
   }
 
   process.stdout.write("  " + chalk.cyan("└" + "─".repeat(lineVW - 1)) + "\n");
@@ -667,15 +667,15 @@ function buildA2ATool(operations: OperationInfo[]): Anthropic.Tool {
       properties: {
         reflection: {
           type: "string",
-          description: "Korean: what you learned from the PREVIOUS Willy response (omit for first call). e.g. '네임스페이스가 없어서 먼저 생성했습니다'",
+          description: "What you learned from the PREVIOUS Willy response (omit for first call). e.g. 'The namespace did not exist, so I created one first'",
         },
         narration: {
           type: "string",
-          description: "Korean: what you are doing now. e.g. '네임스페이스를 먼저 확인할게요'",
+          description: "What you are doing now. e.g. 'Let me check the namespaces first'",
         },
         reason: {
           type: "string",
-          description: "Korean: WHY you chose this operation — cite the user request or a prior result.",
+          description: "WHY you chose this operation — cite the user request or a prior result.",
         },
         operation: { type: "string", description: "Operation name from the list above" },
         params: {
@@ -697,11 +697,11 @@ function buildPlanTool(): Anthropic.Tool {
     input_schema: {
       type: "object" as const,
       properties: {
-        title: { type: "string", description: "Korean: short title for this plan" },
+        title: { type: "string", description: "Short title for this plan" },
         steps: {
           type: "array",
           items: { type: "string" },
-          description: "Korean: ordered list of steps you will execute",
+          description: "Ordered list of steps you will execute",
         },
       },
       required: ["title", "steps"],
@@ -717,12 +717,12 @@ WORKFLOW — follow this order every time:
 1. Call declare_plan FIRST to outline your execution steps.
 2. Execute each step via a2a_call, chaining results from previous calls.
 3. Reflect on each Willy response before the next call.
-4. Give a concise Korean final reply after all calls complete.
+4. Give a concise English final reply after all calls complete.
 
 Each a2a_call MUST include:
-- "narration": conversational Korean — what you are doing now
-- "reason": Korean — WHY you chose this operation (cite user request or prior result)
-- "reflection": Korean — what you learned from the PREVIOUS Willy response (omit for first call)
+- "narration": conversational English — what you are doing now
+- "reason": English — WHY you chose this operation (cite user request or prior result)
+- "reflection": English — what you learned from the PREVIOUS Willy response (omit for first call)
 
 Decision rules:
 - Before creating a namespace, check if it already exists (namespace_list first)
@@ -732,7 +732,7 @@ Decision rules:
 - Before creating a deployment, run the preflight check operation first
 - After creating a deployment, always verify its status
 - For diagnostics: fetch logs AND run diagnosis if status is not healthy
-- Final reply: concise Korean summary, use · bullets, no markdown headers`;
+- Final reply: concise English summary, use · bullets, no markdown headers`;
 }
 
 async function executeCall(
@@ -745,7 +745,7 @@ async function executeCall(
   x402Steps = [];
   printCallTop(reflection, narration, reason, operation, params);
   await sleep(1200);
-  const stop = startSpinner("Willy 처리 중...");
+  const stop = startSpinner("Willy processing...");
   const t0 = Date.now();
   try {
     const task = await a2aClient.send(operation, params);
@@ -800,7 +800,7 @@ async function runTurn(
   systemPrompt: string,
 ): Promise<void> {
   while (true) {
-    const stop = startSpinner("Test Agent 추론 중...");
+    const stop = startSpinner("Test Agent reasoning...");
     const response = await anthropic.messages.create({
       model: MODEL,
       max_tokens: 4096,
@@ -845,7 +845,7 @@ async function runTurn(
           results.push({ type: "tool_result", tool_use_id: block.id, content: result });
 
           // Wait for user before proceeding to next operation
-          await waitForEnter("다음 operation — Enter");
+          await waitForEnter("Next operation — Enter");
           process.stdout.write("\n");
         }
       }
@@ -858,12 +858,12 @@ async function runTurn(
 
 const SCENARIOS: { title: string; prompt: string }[] = [
   {
-    title: "자연스러운 배포 플로우",
-    prompt: "nginx 간단하게 하나 띄워줘",
+    title: "Natural Deployment Flow",
+    prompt: "Deploy a simple nginx instance for me",
   },
   {
-    title: "이벤트 대비 스케일 아웃",
-    prompt: "다음 주에 대규모 프로모션 이벤트가 있어서 트래픽이 많이 몰릴 것 같아. 현재 배포된 앱을 스케일 아웃해줘. 완료 후 배포 상태와 리소스 현황도 같이 확인해줘.",
+    title: "Scale Out for Event Traffic",
+    prompt: "We have a major promotional event next week and expect heavy traffic. Scale out the currently deployed app. After completion, also check the deployment status and resource overview.",
   },
 ];
 
@@ -876,13 +876,13 @@ async function runScenarios(
     const s = SCENARIOS[i];
     showScenarioHeader(i + 1, SCENARIOS.length, s.title);
     showUserTurn(s.prompt);
-    await waitForEnter("실행 — Enter");
+    await waitForEnter("Execute — Enter");
     process.stdout.write("\n");
     await sleep(200);
     messages.push({ role: "user", content: s.prompt });
     await runTurn(messages, tools, systemPrompt);
     if (i < SCENARIOS.length - 1) {
-      await waitForEnter(`다음: [${i + 2}/${SCENARIOS.length}] ${SCENARIOS[i + 1].title} — Enter`);
+      await waitForEnter(`Next: [${i + 2}/${SCENARIOS.length}] ${SCENARIOS[i + 1].title} — Enter`);
       process.stdout.write("\n");
     }
   }
@@ -910,36 +910,36 @@ async function main() {
   process.stdout.write(chalk.cyan("├" + "─".repeat(inner) + "┤") + "\n");
 
   // Initialization steps
-  process.stdout.write(chalk.cyan("│") + chalk.white("  🔍 초기화 중...") + " ".repeat(inner - 13) + chalk.cyan("│") + "\n");
+  process.stdout.write(chalk.cyan("│") + chalk.white("  🔍 Initializing...") + " ".repeat(inner - 16) + chalk.cyan("│") + "\n");
   process.stdout.write(chalk.cyan("└" + "─".repeat(inner) + "┘") + "\n");
 
   // Show agent card discovery as detailed exchange
   const card = await fetchAgentCardWithDisplay(config.baseUrl);
-  await waitForEnter("다음 단계: Operation 발견 — Enter");
+  await waitForEnter("Next step: Operation Discovery — Enter");
   process.stdout.write("\n");
 
   // Show operation discovery as A2A exchange
   const operations = await fetchOperationsWithDisplay(a2aClient);
-  await waitForEnter("다음 단계: 시나리오 시작 — Enter");
+  await waitForEnter("Next step: Start Scenarios — Enter");
 
   // Resume banner for summary and server info
   process.stdout.write("\n");
   process.stdout.write(chalk.cyan("┌" + "─".repeat(inner) + "┐") + "\n");
-  const summaryLine = `  ✓ 초기화 완료: Agent Card + ${operations.length}개 Operation 발견`;
+  const summaryLine = `  ✓ Initialization complete: Agent Card + ${operations.length} Operations discovered`;
   const summaryPad = Math.max(0, inner - vw(summaryLine));
   process.stdout.write(chalk.cyan("│") + chalk.green(summaryLine) + " ".repeat(summaryPad) + chalk.cyan("│") + "\n");
   process.stdout.write(chalk.cyan("│") + " ".repeat(inner) + chalk.cyan("│") + "\n");
 
   // Server info
   const rows: [string, string][] = [
-    ["서버",       config.baseUrl],
-    ["프로토콜",   "JSON-RPC 2.0 over HTTPS"],
-    ["인증",       "x402 Payment (USDC on-chain)"],
-    ["모델",       MODEL],
+    ["Server",   config.baseUrl],
+    ["Protocol", "JSON-RPC 2.0 over HTTPS"],
+    ["Auth",     "x402 Payment (USDC on-chain)"],
+    ["Model",    MODEL],
   ];
   process.stdout.write(chalk.cyan("├" + "─".repeat(inner) + "┤") + "\n");
   for (const [k, v] of rows) {
-    const row = `  ${k.padEnd(6)}: ${v}`;
+    const row = `  ${k.padEnd(10)}: ${v}`;
     const padRight = Math.max(0, inner - vw(row));
     process.stdout.write(chalk.cyan("│") + chalk.gray(row) + " ".repeat(padRight) + chalk.cyan("│") + "\n");
   }
@@ -948,10 +948,10 @@ async function main() {
   process.stdout.write(chalk.cyan("├" + "─".repeat(inner) + "┤") + "\n");
   const why = [
     "  [A2A: Test Agent ↔ Willy (Willform Agent)]",
-    "  스크립트 없이 Test Agent가 자율 판단합니다:",
-    "  · 실행 전 계획 수립 → 단계별 체이닝 → 결과 분석",
-    "  · 조건부 판단 (없으면 생성, 있으면 재사용)",
-    "  · 구조화 JSON으로 Willy에게 operation 요청",
+    "  Test Agent makes autonomous decisions without scripts:",
+    "  · Plan before execution → step-by-step chaining → result analysis",
+    "  · Conditional logic (create if absent, reuse if present)",
+    "  · Structured JSON requests to Willy via operations",
   ];
   for (const w of why) {
     const padRight = Math.max(0, inner - vw(w));
@@ -968,7 +968,7 @@ async function main() {
   try {
     await runScenarios(messages, tools, systemPrompt);
   } catch (e) {
-    console.error(chalk.red(`오류: ${e instanceof Error ? e.message : e}`));
+    console.error(chalk.red(`Error: ${e instanceof Error ? e.message : e}`));
   }
 }
 
